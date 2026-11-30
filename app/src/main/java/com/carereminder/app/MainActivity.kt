@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.carereminder.app.navigation.CareReminderNavGraph
 import com.carereminder.app.notifications.NotificationHelper
+import com.carereminder.app.tts.TtsManager
 import com.carereminder.app.ui.theme.CareReminderTheme
 
 class MainActivity : ComponentActivity() {
@@ -27,10 +28,19 @@ class MainActivity : ComponentActivity() {
             )
         }
 
+        TtsManager.initialize(this)
+
         setContent {
             CareReminderTheme {
                 CareReminderNavGraph()
             }
         }
+    }
+
+    override fun onDestroy() {
+
+        TtsManager.shutdown()
+
+        super.onDestroy()
     }
 }

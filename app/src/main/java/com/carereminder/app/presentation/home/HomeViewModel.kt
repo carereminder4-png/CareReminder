@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.carereminder.app.data.remote.BackendService
 import com.carereminder.app.di.RepositoryProvider
 import com.carereminder.app.domain.model.Task
+import com.carereminder.app.tts.TtsManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,5 +53,12 @@ class HomeViewModel : ViewModel() {
 
             refreshTasks()
         }
+    }
+
+    fun speakTask(task: Task) {
+
+        TtsManager.speak(
+            "Reminder. ${task.title}"
+        )
     }
 }

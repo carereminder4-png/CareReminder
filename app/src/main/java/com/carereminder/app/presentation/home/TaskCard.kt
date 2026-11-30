@@ -12,7 +12,8 @@ import java.util.Locale.getDefault
 fun TaskCard(
     task: Task,
     onToggleComplete: () -> Unit,
-    onEditClick: () -> Unit
+    onEditClick: () -> Unit,
+    onSpeakClick: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -40,6 +41,11 @@ fun TaskCard(
                         ).format(task.reminderTime)
                     }"
                 )
+                Button(
+                    onClick = onSpeakClick
+                ) {
+                    Text("Listen")
+                }
             }
 
             Checkbox(
@@ -48,6 +54,7 @@ fun TaskCard(
                     onToggleComplete()
                 }
             )
+
         }
     }
 }

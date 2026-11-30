@@ -27,7 +27,8 @@ fun HomeContent(
     state: HomeUiState,
     onAddTaskClick: () -> Unit,
     onToggleComplete: (Task) -> Unit,
-    onEditTask: (String) -> Unit
+    onEditTask: (String) -> Unit,
+    onSpeakTask: (Task) -> Unit
 ) {
     Scaffold(
         floatingActionButton = {
@@ -100,6 +101,9 @@ fun HomeContent(
                                 },
                                 onEditClick = {
                                     onEditTask(task.id)
+                                },
+                                onSpeakClick = {
+                                    onSpeakTask(task)
                                 }
                             )
                         }
@@ -122,6 +126,9 @@ fun HomeContent(
                                 },
                                 onEditClick = {
                                     onEditTask(task.id)
+                                },
+                                onSpeakClick = {
+                                    onSpeakTask(task)
                                 }
                             )
                         }
@@ -144,6 +151,9 @@ fun HomeContent(
                                 },
                                 onEditClick = {
                                     onEditTask(task.id)
+                                },
+                                onSpeakClick = {
+                                    onSpeakTask(task)
                                 }
                             )
                         }
@@ -182,7 +192,8 @@ fun HomePreviewLight() {
             ),
             onAddTaskClick = {},
             onToggleComplete = {},
-            onEditTask = {}
+            onEditTask = {},
+            onSpeakTask = {}
         )
     }
 }
@@ -215,7 +226,8 @@ fun HomePreviewDark() {
             ),
             onAddTaskClick = {},
             onToggleComplete = {},
-            onEditTask = {}
+            onEditTask = {},
+            onSpeakTask = {}
         )
     }
 }
@@ -232,7 +244,8 @@ fun HomeLoadingPreview() {
             ),
             onAddTaskClick = {},
             onToggleComplete = {},
-            onEditTask = {}
+            onEditTask = {},
+            onSpeakTask = {}
         )
     }
 }

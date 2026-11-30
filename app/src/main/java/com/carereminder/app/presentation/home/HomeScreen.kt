@@ -23,6 +23,7 @@ fun HomeScreen(
         state = state,
         onAddTaskClick = onAddTaskClick,
         onToggleComplete = viewModel::toggleTaskCompletion,
-        onEditTask = onEditTask
+        onEditTask = onEditTask,
+        onSpeakTask = viewModel::speakTask
     )
 }
