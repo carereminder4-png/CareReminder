@@ -91,6 +91,9 @@ fun HomeContent(
                                 text = "Today's Tasks",
                                 style = MaterialTheme.typography.headlineSmall
                             )
+                            Text(
+                                text = "${activeTasks.size} Active Tasks"
+                            )
                         }
 
                         items(todayTasks) { task ->
@@ -140,6 +143,9 @@ fun HomeContent(
                             Text(
                                 text = "Completed Tasks",
                                 style = MaterialTheme.typography.headlineSmall
+                            )
+                            Text(
+                                text = "${completedTasks.size} Completed Tasks"
                             )
                         }
 

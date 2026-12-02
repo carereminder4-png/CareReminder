@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.carereminder.app.domain.model.Task
 import java.util.Locale.getDefault
@@ -29,7 +30,25 @@ fun TaskCard(
             Column {
                 Text(
                     text = task.title,
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        textDecoration =
+                            if (task.completed)
+                                TextDecoration.LineThrough
+                            else
+                                TextDecoration.None
+                    )
+                )
+
+                AssistChip(
+                    onClick = {},
+                    label = {
+                        Text(
+                            if (task.completed)
+                                "Completed"
+                            else
+                                "Pending"
+                        )
+                    }
                 )
 
                 Text("Type: ${task.type}")
