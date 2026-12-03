@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+// ViewModel for managing Add Task and Edit Task screen operations
 class AddTaskViewModel : ViewModel() {
 
     private val repository = RepositoryProvider.taskRepository
@@ -20,91 +21,99 @@ class AddTaskViewModel : ViewModel() {
 
     private var loadedTaskId: String? = null
 
+    // Load existing task details if in edit mode
     fun loadTask(taskId: String?) {
+        if (taskId == null) {
+            return
+        }
 
-        if (taskId == null) return
-
-        if (loadedTaskId == taskId) return
+        if (loadedTaskId == taskId) {
+            return
+        }
 
         loadedTaskId = taskId
 
         viewModelScope.launch {
-
             val task = repository.getTask(taskId)
-                ?: return@launch
-
-            _uiState.value = _uiState.value.copy(
-                title = task.title,
-                taskType = task.type,
-                reminderTime = task.reminderTime
-            )
+            if (task != null) {
+                _uiState.value = _uiState.value.copy(
+                    title = task.title,
+                    taskType = task.type,
+                    reminderTime = task.reminderTime
+                )
+            }
         }
     }
 
+    // Update title string in UI state
     fun updateTitle(value: String) {
         _uiState.value = _uiState.value.copy(
             title = value
         )
     }
 
+    // Update selected task type in UI state
     fun updateTaskType(type: TaskType) {
         _uiState.value = _uiState.value.copy(
             taskType = type
         )
     }
 
+    // Update reminder timestamp in UI state
     fun updateReminderTime(time: Long) {
         _uiState.value = _uiState.value.copy(
             reminderTime = time
         )
     }
 
+    // Save task (add new task or update existing task)
     fun saveTask(
         taskId: String?,
         onSaved: () -> Unit
     ) {
-
         viewModelScope.launch {
-
-            if (taskId == null) {
-
-                repository.addTask(
-                    Task(
-                        userId = BackendService.currentUserId() ?: "",
-                        title = uiState.value.title,
-                        type = uiState.value.taskType,
-                        reminderTime = uiState.value.reminderTime
-                    )
-                )
-
-            } else {
-
-                repository.updateTask(
-                    Task(
-                        id = taskId,
-                        userId = BackendService.currentUserId() ?: "",
-                        title = uiState.value.title,
-                        type = uiState.value.taskType,
-                        reminderTime = uiState.value.reminderTime
-                    )
-                )
+            var userId = BackendService.currentUserId()
+            if (userId == null) {
+                userId = ""
             }
 
+            if (taskId == null) {
+                // Add new task
+                val newTask = Task(
+                    userId = userId,
+                    title = uiState.value.title,
+                    type = uiState.value.taskType,
+                    reminderTime = uiState.value.reminderTime
+                )
+                repository.addTask(newTask)
+            } else {
+                // Update existing task
+                val updatedTask = Task(
+                    id = taskId,
+                    userId = userId,
+                    title = uiState.value.title,
+                    type = uiState.value.taskType,
+                    reminderTime = uiState.value.reminderTime
+                )
+                repository.updateTask(updatedTask)
+            }
+
+            // Call saved callback to go back
             onSaved()
         }
     }
 
+    // Delete task by ID
     fun deleteTask(
         taskId: String?,
         onDeleted: () -> Unit
     ) {
-
-        val id = taskId ?: return
+        if (taskId == null) {
+            return
+        }
 
         viewModelScope.launch {
-
-            repository.deleteTask(id)
-
+            repository.deleteTask(taskId)
             onDeleted()
         }
     }

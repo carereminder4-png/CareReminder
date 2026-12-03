@@ -10,35 +10,34 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+// Enum for splash screen destinations
+enum class SplashDestination {
+    Dashboard,
+    Login
+}
+
+// ViewModel to check user session status when opening the app
 class SplashViewModel : ViewModel() {
 
-    private val _destination =
-        MutableStateFlow<SplashDestination?>(null)
-
-    val destination: StateFlow<SplashDestination?> =
-        _destination
+    private val _destination = MutableStateFlow<SplashDestination?>(null)
+    val destination: StateFlow<SplashDestination?> = _destination
 
     init {
         monitorUserSession()
     }
 
+    // Function to check if user is authenticated or needs to login
     private fun monitorUserSession() {
-
         viewModelScope.launch {
-
             BackendService.supabaseInstance.auth.sessionStatus.collect { sessionState ->
-
                 delay(SPLASH_SCREEN_DURATION)
 
-                _destination.value = when (sessionState) {
-
-                    is SessionStatus.Authenticated ->
-                        SplashDestination.Dashboard
-
-                    is SessionStatus.NotAuthenticated ->
-                        SplashDestination.Login
-
-                    else -> null
+                if (sessionState is SessionStatus.Authenticated) {
+                    _destination.value = SplashDestination.Dashboard
+                } else if (sessionState is SessionStatus.NotAuthenticated) {
+                    _destination.value = SplashDestination.Login
+                } else {
+                    _destination.value = null
                 }
             }
         }
@@ -47,9 +46,4 @@ class SplashViewModel : ViewModel() {
     companion object {
         private const val SPLASH_SCREEN_DURATION = 1000L
     }
-}
-
-enum class SplashDestination {
-    Dashboard,
-    Login
 }

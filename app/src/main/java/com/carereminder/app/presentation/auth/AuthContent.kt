@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.carereminder.app.ui.theme.CareReminderTheme
 
+// Composable UI for user Login and Registration page
 @Composable
 fun AuthContent(
     state: AuthUiState,
@@ -48,15 +49,16 @@ fun AuthContent(
 
     val snackbarHostState = remember { SnackbarHostState() }
 
+    // Display error message in snackbar if available
     LaunchedEffect(state.errorMessage) {
-        state.errorMessage?.let {
-            snackbarHostState.showSnackbar(it)
+        val message = state.errorMessage
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
             onErrorShown()
         }
     }
 
-    val isLoginMode =
-        state.authMode == AuthMode.Login
+    val isLoginMode = (state.authMode == AuthMode.Login)
 
     Scaffold(
         snackbarHost = {
@@ -74,6 +76,7 @@ fun AuthContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
 
+            // App Title
             Text(
                 text = "CareReminder",
                 fontSize = 30.sp,
@@ -81,24 +84,26 @@ fun AuthContent(
                 color = MaterialTheme.colorScheme.primary,
             )
 
-            Spacer(
-                modifier = Modifier.height(8.dp)
-            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Subtitle indicating mode
+            val subtitleText = if (isLoginMode) {
+                "Welcome Back"
+            } else {
+                "Create Your Account"
+            }
 
             Text(
-                text = if (isLoginMode)
-                    "Welcome Back"
-                else
-                    "Create Your Account",
+                text = subtitleText,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
             )
 
-            Spacer(
-                modifier = Modifier.height(40.dp)
-            )
+            Spacer(modifier = Modifier.height(40.dp))
 
+            // Email Input Box
+            val isEmailError = state.userEmail.isNotEmpty() && !state.emailValid
             OutlinedTextField(
                 value = state.userEmail,
                 onValueChange = onEmailChange,
@@ -107,7 +112,7 @@ fun AuthContent(
                     Text("Email")
                 },
                 singleLine = true,
-                isError = state.userEmail.isNotEmpty() && !state.emailValid,
+                isError = isEmailError,
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -120,10 +125,10 @@ fun AuthContent(
                 ),
             )
 
-            Spacer(
-                modifier = Modifier.height(16.dp)
-            )
+            Spacer(modifier = Modifier.height(16.dp))
 
+            // Password Input Box
+            val isPasswordError = state.userPassword.isNotEmpty() && !state.passwordValid
             OutlinedTextField(
                 value = state.userPassword,
                 onValueChange = onPasswordChange,
@@ -132,7 +137,7 @@ fun AuthContent(
                     Text("Password")
                 },
                 singleLine = true,
-                isError = state.userPassword.isNotEmpty() && !state.passwordValid,
+                isError = isPasswordError,
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -146,10 +151,9 @@ fun AuthContent(
                 ),
             )
 
-            Spacer(
-                modifier = Modifier.height(28.dp)
-            )
+            Spacer(modifier = Modifier.height(28.dp))
 
+            // Submit Button
             Button(
                 onClick = onSubmit,
                 enabled = state.canSubmit,
@@ -161,41 +165,38 @@ fun AuthContent(
                     containerColor = MaterialTheme.colorScheme.primary,
                 ),
             ) {
-
                 if (state.isLoading) {
-
                     CircularProgressIndicator(
                         modifier = Modifier.size(22.dp),
                         strokeWidth = 2.dp,
                     )
-
                 } else {
-
+                    val buttonText = if (isLoginMode) {
+                        "Login"
+                    } else {
+                        "Register"
+                    }
                     Text(
-                        text = if (isLoginMode)
-                            "Login"
-                        else
-                            "Register",
+                        text = buttonText,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
             }
 
-            Spacer(
-                modifier = Modifier.height(16.dp)
-            )
+            Spacer(modifier = Modifier.height(16.dp))
 
+            // Switch between Login and Register modes
             TextButton(
                 onClick = onToggleMode
             ) {
-
+                val toggleText = if (isLoginMode) {
+                    "Don't have an account? Register"
+                } else {
+                    "Already have an account? Login"
+                }
                 Text(
-                    text = if (isLoginMode) {
-                        "Don't have an account? Register"
-                    } else {
-                        "Already have an account? Login"
-                    },
+                    text = toggleText,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.primary,
@@ -205,14 +206,11 @@ fun AuthContent(
     }
 }
 
+// Light Mode Preview
 @Preview(showBackground = true)
 @Composable
 fun AuthPreviewLight() {
-
-    CareReminderTheme(
-        darkTheme = false
-    ) {
-
+    CareReminderTheme(darkTheme = false) {
         AuthContent(
             state = AuthUiState(
                 userEmail = "demo@gmail.com",
@@ -228,14 +226,11 @@ fun AuthPreviewLight() {
     }
 }
 
+// Dark Mode Preview
 @Preview(showBackground = true)
 @Composable
 fun AuthPreviewDark() {
-
-    CareReminderTheme(
-        darkTheme = true
-    ) {
-
+    CareReminderTheme(darkTheme = true) {
         AuthContent(
             state = AuthUiState(
                 userEmail = "demo@gmail.com",

@@ -20,9 +20,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import com.carereminder.app.ui.theme.CareReminderTheme
 
+// UI Layout for Splash screen showing app name title
 @Composable
 fun SplashContent() {
 
+    // Simple animation for fade in effect
     val fadeAnimation = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
@@ -46,6 +48,7 @@ fun SplashContent() {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
+            // App title text
             Text(
                 text = "CareReminder",
                 fontSize = 34.sp,
@@ -56,28 +59,20 @@ fun SplashContent() {
     }
 }
 
-@Preview(
-    name = "Light Mode",
-    showBackground = true
-)
+// Preview in Light Mode
+@Preview(name = "Light Mode", showBackground = true)
 @Composable
 fun SplashPreviewLight() {
-    CareReminderTheme(
-        darkTheme = false
-    ) {
+    CareReminderTheme(darkTheme = false) {
         SplashContent()
     }
 }
 
-@Preview(
-    name = "Dark Mode",
-    showBackground = true
-)
+// Preview in Dark Mode
+@Preview(name = "Dark Mode", showBackground = true)
 @Composable
 fun SplashPreviewDark() {
-    CareReminderTheme(
-        darkTheme = true
-    ) {
+    CareReminderTheme(darkTheme = true) {
         SplashContent()
     }
 }

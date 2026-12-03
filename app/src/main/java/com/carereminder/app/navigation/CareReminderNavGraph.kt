@@ -12,6 +12,7 @@ import com.carereminder.app.presentation.home.HomeScreen
 import com.carereminder.app.presentation.splash.SplashScreen
 import com.carereminder.app.presentation.splash.SplashViewModel
 
+// Main navigation graph function to handle screen transitions
 @Composable
 fun CareReminderNavGraph() {
 
@@ -22,27 +23,21 @@ fun CareReminderNavGraph() {
         startDestination = SplashRoute
     ) {
 
+        // Splash screen route
         composable<SplashRoute> {
-
             val splashViewModel: SplashViewModel = viewModel()
 
             SplashScreen(
                 viewModel = splashViewModel,
-
                 onNavigateToHome = {
-
                     navController.navigate(HomeRoute) {
-
                         popUpTo<SplashRoute> {
                             inclusive = true
                         }
                     }
                 },
-
                 onNavigateToAuth = {
-
                     navController.navigate(AuthRoute) {
-
                         popUpTo<SplashRoute> {
                             inclusive = true
                         }
@@ -51,14 +46,11 @@ fun CareReminderNavGraph() {
             )
         }
 
+        // Auth screen route for login and registration
         composable<AuthRoute> {
-
             AuthScreen(
-
                 onAuthSuccess = {
-
                     navController.navigate(HomeRoute) {
-
                         popUpTo<AuthRoute> {
                             inclusive = true
                         }
@@ -67,24 +59,20 @@ fun CareReminderNavGraph() {
             )
         }
 
+        // Home screen route
         composable<HomeRoute> {
-
             HomeScreen(
                 onAddTaskClick = {
-                    navController.navigate(
-                        AddTaskRoute()
-                    )
+                    navController.navigate(AddTaskRoute())
                 },
                 onEditTask = { taskId ->
-                    navController.navigate(
-                        AddTaskRoute(taskId)
-                    )
+                    navController.navigate(AddTaskRoute(taskId))
                 }
             )
         }
 
+        // Add or Edit Task screen route
         composable<AddTaskRoute> { backStackEntry ->
-
             val route = backStackEntry.toRoute<AddTaskRoute>()
 
             AddTaskScreen(

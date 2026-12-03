@@ -9,9 +9,9 @@ import com.carereminder.app.tts.TtsManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+// ViewModel for Home screen managing task list state
 class HomeViewModel : ViewModel() {
 
     private val repository = RepositoryProvider.taskRepository
@@ -23,42 +23,39 @@ class HomeViewModel : ViewModel() {
         refreshTasks()
     }
 
+    // Function to load and observe tasks from repository
     fun refreshTasks() {
-
-        val userId = BackendService.currentUserId() ?: return
+        val userId = BackendService.currentUserId()
+        if (userId == null) {
+            return
+        }
 
         viewModelScope.launch {
-
-            repository.observeTasks(userId).collect { tasks ->
-
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        tasks = tasks
-                    )
-                }
+            repository.observeTasksRealtime(userId).collect { tasksList ->
+                val currentState = _uiState.value
+                _uiState.value = currentState.copy(
+                    isLoading = false,
+                    tasks = tasksList,
+                    lastUpdated = System.currentTimeMillis()
+                )
             }
         }
     }
 
+    // Toggle completed status of task
     fun toggleTaskCompletion(task: Task) {
-
         viewModelScope.launch {
-
-            repository.updateTask(
-                task.copy(
-                    completed = !task.completed
-                )
+            val updatedTask = task.copy(
+                completed = !task.completed
             )
-
+            repository.updateTask(updatedTask)
             refreshTasks()
         }
     }
 
+    // Read task title aloud using Text to Speech
     fun speakTask(task: Task) {
-
-        TtsManager.speak(
-            "Reminder. ${task.title}"
-        )
+        val speechText = "Reminder. " + task.title
+        TtsManager.speak(speechText)
     }
 }

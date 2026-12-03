@@ -5,33 +5,31 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 
+// Helper object to create notification channel for the app
 object NotificationHelper {
 
     const val CHANNEL_ID = "care_reminder_channel"
 
-    fun createNotificationChannel(
-        context: Context
-    ) {
+    // Function to set up notification channel for Android 8.0 and above
+    fun createNotificationChannel(context: Context) {
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            return
-        }
+        // Notification channels are only required on Android Oreo (API 26) and above
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channelName = "Care Reminders"
+            val channelDescription = "Reminder notifications for daily tasks"
+            val importance = NotificationManager.IMPORTANCE_HIGH
 
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            "Care Reminders",
-            NotificationManager.IMPORTANCE_HIGH
-        ).apply {
-
-            description =
-                "Reminder notifications for daily tasks"
-        }
-
-        val manager =
-            context.getSystemService(
-                NotificationManager::class.java
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                channelName,
+                importance
             )
+            channel.description = channelDescription
 
-        manager.createNotificationChannel(channel)
+            val manager = context.getSystemService(NotificationManager::class.java)
+            if (manager != null) {
+                manager.createNotificationChannel(channel)
+            }
+        }
     }
 }

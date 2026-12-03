@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 
+// Screen container for Home screen displaying tasks list
 @Composable
 fun HomeScreen(
     onAddTaskClick: () -> Unit,
@@ -15,6 +16,7 @@ fun HomeScreen(
 
     val state by viewModel.uiState.collectAsState()
 
+    // Refresh tasks when home screen is opened
     LaunchedEffect(Unit) {
         viewModel.refreshTasks()
     }
@@ -22,8 +24,12 @@ fun HomeScreen(
     HomeContent(
         state = state,
         onAddTaskClick = onAddTaskClick,
-        onToggleComplete = viewModel::toggleTaskCompletion,
+        onToggleComplete = { task ->
+            viewModel.toggleTaskCompletion(task)
+        },
         onEditTask = onEditTask,
-        onSpeakTask = viewModel::speakTask
+        onSpeakTask = { task ->
+            viewModel.speakTask(task)
+        }
     )
 }
