@@ -5,31 +5,38 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
-// Screen container for authentication features
 @Composable
 fun AuthScreen(
     viewModel: AuthViewModel = viewModel(),
     onAuthSuccess: () -> Unit
 ) {
 
-    val authState by viewModel.uiState.collectAsStateWithLifecycle()
+    val authState by viewModel.uiState
+        .collectAsStateWithLifecycle()
 
     AuthContent(
         state = authState,
-        onEmailChange = { email ->
-            viewModel.onEmailChanged(email)
-        },
-        onPasswordChange = { password ->
-            viewModel.onPasswordChanged(password)
-        },
+
+        onEmailChange = viewModel::onEmailChanged,
+
+        onPasswordChange = viewModel::onPasswordChanged,
+
         onSubmit = {
-            viewModel.submitAuth(onAuthSuccess)
+            performAuthentication(
+                viewModel = viewModel,
+                onAuthSuccess = onAuthSuccess
+            )
         },
-        onToggleMode = {
-            viewModel.toggleAuthMode()
-        },
-        onErrorShown = {
-            viewModel.clearErrorMessage()
-        }
+
+        onToggleMode = viewModel::toggleAuthMode,
+
+        onErrorShown = viewModel::clearErrorMessage
     )
+}
+
+private fun performAuthentication(
+    viewModel: AuthViewModel,
+    onAuthSuccess: () -> Unit
+) {
+    viewModel.submitAuth(onAuthSuccess)
 }

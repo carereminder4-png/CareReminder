@@ -5,10 +5,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 
-// Object to schedule alarm notification for reminders
 object ReminderScheduler {
 
-    // Function to schedule exact alarm for a specific time
     fun scheduleReminder(
         context: Context,
         taskId: String,
@@ -16,22 +14,28 @@ object ReminderScheduler {
         triggerTime: Long
     ) {
 
-        // Create intent for broadcast receiver
-        val intent = Intent(context, ReminderReceiver::class.java)
-        intent.putExtra("title", title)
-
-        // Create pending intent for alarm manager
-        val requestCode = taskId.hashCode()
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        val pendingIntent = PendingIntent.getBroadcast(
+        val intent = Intent(
             context,
-            requestCode,
-            intent,
-            flags
-        )
+            ReminderReceiver::class.java
+        ).apply {
 
-        // Get system alarm manager and set exact alarm
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            putExtra("title", title)
+        }
+
+        val pendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                taskId.hashCode(),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or
+                        PendingIntent.FLAG_IMMUTABLE
+            )
+
+        val alarmManager =
+            context.getSystemService(
+                Context.ALARM_SERVICE
+            ) as AlarmManager
+
         alarmManager.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             triggerTime,

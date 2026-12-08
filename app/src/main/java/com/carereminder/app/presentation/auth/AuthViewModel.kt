@@ -8,94 +8,149 @@ import io.github.jan.supabase.auth.providers.builtin.Email
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// ViewModel for handling user authentication logic
 class AuthViewModel : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AuthUiState())
-    val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
+    private val _uiState =
+        MutableStateFlow(AuthUiState())
 
-    // Called when email input changes
+    val uiState: StateFlow<AuthUiState> =
+        _uiState.asStateFlow()
+
     fun onEmailChanged(email: String) {
-        val current = _uiState.value
-        _uiState.value = current.copy(userEmail = email)
+
+        _uiState.update {
+            it.copy(userEmail = email)
+        }
     }
 
-    // Called when password input changes
     fun onPasswordChanged(password: String) {
-        val current = _uiState.value
-        _uiState.value = current.copy(userPassword = password)
+
+        _uiState.update {
+            it.copy(userPassword = password)
+        }
     }
 
-    // Toggle between Login mode and Register mode
     fun toggleAuthMode() {
-        val current = _uiState.value
-        var newMode = AuthMode.Register
-        if (current.authMode == AuthMode.Register) {
-            newMode = AuthMode.Login
-        }
 
-        _uiState.value = current.copy(
-            authMode = newMode,
-            errorMessage = null
-        )
+        _uiState.update { state ->
+
+            state.copy(
+                authMode =
+                    if (state.authMode == AuthMode.Login)
+                        AuthMode.Register
+                    else
+                        AuthMode.Login,
+
+                errorMessage = null
+            )
+        }
     }
 
-    // Submit authentication request (Login or Register)
-    fun submitAuth(onSuccess: () -> Unit) {
+    fun submitAuth(
+        onSuccess: () -> Unit
+    ) {
+
         val currentState = _uiState.value
-        if (!currentState.canSubmit) {
-            return
-        }
+
+        if (!currentState.canSubmit) return
 
         viewModelScope.launch {
-            // Set loading indicator
-            _uiState.value = _uiState.value.copy(isLoading = true)
+
+            updateLoadingState(true)
 
             try {
-                if (currentState.authMode == AuthMode.Login) {
-                    // Perform user login
-                    BackendService.supabaseInstance.auth.signInWith(Email) {
-                        email = currentState.userEmail
-                        password = currentState.userPassword
+
+                when (currentState.authMode) {
+
+                    AuthMode.Login -> {
+                        loginUser(currentState)
                     }
-                } else {
-                    // Perform user registration
-                    BackendService.supabaseInstance.auth.signUpWith(Email) {
-                        email = currentState.userEmail
-                        password = currentState.userPassword
+
+                    AuthMode.Register -> {
+                        registerUser(currentState)
                     }
                 }
 
-                // Call success callback
                 onSuccess()
 
             } catch (e: Exception) {
-                // Set error message to display
-                var message = e.message
-                if (message == null) {
-                    message = "Something went wrong"
-                }
-                _uiState.value = _uiState.value.copy(errorMessage = message)
+
+                displayError(
+                    e.message ?: FALLBACK_ERROR_MESSAGE
+                )
+
             } finally {
-                // Hide loading indicator
-                _uiState.value = _uiState.value.copy(isLoading = false)
+
+                updateLoadingState(false)
             }
         }
     }
 
-    // Clear error message after showing snackbar
-    fun clearErrorMessage() {
-        val current = _uiState.value
-        _uiState.value = current.copy(errorMessage = null)
+    private suspend fun loginUser(
+        state: AuthUiState
+    ) {
+
+        BackendService.supabaseInstance.auth.signInWith(Email) {
+
+            email = state.userEmail
+            password = state.userPassword
+        }
     }
 
-    // Sign out user from Supabase auth
-    fun signOut(onComplete: () -> Unit) {
+    private suspend fun registerUser(
+        state: AuthUiState
+    ) {
+
+        BackendService.supabaseInstance.auth.signUpWith(Email) {
+
+            email = state.userEmail
+            password = state.userPassword
+        }
+    }
+
+    fun clearErrorMessage() {
+
+        _uiState.update {
+            it.copy(errorMessage = null)
+        }
+    }
+
+    fun signOut(
+        onComplete: () -> Unit
+    ) {
+
         viewModelScope.launch {
+
             BackendService.supabaseInstance.auth.signOut()
+
             onComplete()
         }
+    }
+
+    private fun updateLoadingState(
+        loading: Boolean
+    ) {
+
+        _uiState.update {
+            it.copy(isLoading = loading)
+        }
+    }
+
+    private fun displayError(
+        message: String
+    ) {
+
+        _uiState.update {
+            it.copy(errorMessage = message)
+        }
+    }
+
+    companion object {
+
+        private const val FALLBACK_ERROR_MESSAGE =
+            "Something went wrong"
     }
 }

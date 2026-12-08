@@ -35,7 +35,6 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-// Composable UI layout for adding or editing a reminder task
 @Composable
 fun AddTaskContent(
     state: AddTaskUiState,
@@ -47,7 +46,9 @@ fun AddTaskContent(
     onDelete: () -> Unit
 ) {
 
-    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember {
+        mutableStateOf(false)
+    }
 
     val context = LocalContext.current
     val calendar = Calendar.getInstance()
@@ -56,15 +57,9 @@ fun AddTaskContent(
         calendar.timeInMillis = state.reminderTime
     }
 
-    // Format reminder date and time string
     val dateFormat = SimpleDateFormat("MMM dd, yyyy h:mm a", Locale.getDefault())
-    val dateText = if (state.reminderTime == 0L) {
-        "Not set"
-    } else {
-        dateFormat.format(calendar.time)
-    }
+    val dateText = if (state.reminderTime == 0L) "Not set" else dateFormat.format(calendar.time)
 
-    // Time picker dialog to select hours and minutes
     val timePickerDialog = TimePickerDialog(
         context,
         { _, hourOfDay, minute ->
@@ -77,7 +72,6 @@ fun AddTaskContent(
         false
     )
 
-    // Date picker dialog to select year, month, and day
     val datePickerDialog = DatePickerDialog(
         context,
         { _, year, month, dayOfMonth ->
@@ -103,19 +97,15 @@ fun AddTaskContent(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
-            // Header title text
-            val screenTitle = if (isEditMode) {
-                "Edit Reminder"
-            } else {
-                "Add Reminder"
-            }
-
             Text(
-                text = screenTitle,
+                text = if (isEditMode) {
+                    "Edit Reminder"
+                } else {
+                    "Add Reminder"
+                },
                 style = MaterialTheme.typography.headlineMedium
             )
 
-            // Input field for Task Title
             OutlinedTextField(
                 value = state.title,
                 onValueChange = onTitleChange,
@@ -125,14 +115,14 @@ fun AddTaskContent(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            // Radio button options for Task Type selection
-            val taskTypesList = TaskType.entries
-            for (type in taskTypesList) {
+            TaskType.entries.forEach { type ->
+
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+
                     RadioButton(
-                        selected = (state.taskType == type),
+                        selected = state.taskType == type,
                         onClick = {
                             onTaskTypeChange(type)
                         }
@@ -144,7 +134,6 @@ fun AddTaskContent(
                 }
             }
 
-            // Input field for Date and Time picker
             OutlinedTextField(
                 value = dateText,
                 onValueChange = {},
@@ -166,22 +155,21 @@ fun AddTaskContent(
                 }
             )
 
-            // Save Task button
-            val saveButtonText = if (isEditMode) {
-                "Update Task"
-            } else {
-                "Save Task"
-            }
-
             Button(
                 onClick = onSave,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = saveButtonText)
+                Text(
+                    text = if (isEditMode) {
+                        "Update Task"
+                    } else {
+                        "Save Task"
+                    }
+                )
             }
 
-            // Delete Task button (visible only in edit mode)
             if (isEditMode) {
+
                 OutlinedButton(
                     onClick = {
                         showDeleteDialog = true
@@ -194,8 +182,8 @@ fun AddTaskContent(
         }
     }
 
-    // Confirmation dialog before deleting task
     if (showDeleteDialog) {
+
         AlertDialog(
             onDismissRequest = {
                 showDeleteDialog = false
@@ -204,9 +192,12 @@ fun AddTaskContent(
                 Text("Delete Task")
             },
             text = {
-                Text("Are you sure you want to delete this reminder?")
+                Text(
+                    "Are you sure you want to delete this reminder?"
+                )
             },
             confirmButton = {
+
                 TextButton(
                     onClick = {
                         showDeleteDialog = false
@@ -217,6 +208,7 @@ fun AddTaskContent(
                 }
             },
             dismissButton = {
+
                 TextButton(
                     onClick = {
                         showDeleteDialog = false
@@ -229,11 +221,14 @@ fun AddTaskContent(
     }
 }
 
-// Preview functions
 @Preview(showBackground = true)
 @Composable
 fun AddTaskPreviewLight() {
-    CareReminderTheme(darkTheme = false) {
+
+    CareReminderTheme(
+        darkTheme = false
+    ) {
+
         AddTaskContent(
             state = AddTaskUiState(
                 title = "Take Morning Medicine",
@@ -252,7 +247,11 @@ fun AddTaskPreviewLight() {
 @Preview(showBackground = true)
 @Composable
 fun AddTaskPreviewDark() {
-    CareReminderTheme(darkTheme = true) {
+
+    CareReminderTheme(
+        darkTheme = true
+    ) {
+
         AddTaskContent(
             state = AddTaskUiState(
                 title = "Take Morning Medicine",
@@ -271,7 +270,9 @@ fun AddTaskPreviewDark() {
 @Preview(showBackground = true)
 @Composable
 fun AddTaskEmptyPreview() {
+
     CareReminderTheme {
+
         AddTaskContent(
             state = AddTaskUiState(),
             isEditMode = false,
