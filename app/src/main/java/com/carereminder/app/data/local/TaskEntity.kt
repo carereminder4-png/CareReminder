@@ -14,5 +14,7 @@ data class TaskEntity(
     val type: String,
     val reminderTime: Long,
     val completed: Boolean,
-    val createdAt: Long
+    val createdAt: Long,
+    val pendingSync: Boolean = false,
+    val isDeleted: Boolean = false
 )

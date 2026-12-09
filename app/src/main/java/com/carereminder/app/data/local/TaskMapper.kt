@@ -3,7 +3,7 @@ package com.carereminder.app.data.local
 import com.carereminder.app.domain.model.Task
 import com.carereminder.app.domain.model.TaskType
 
-fun Task.toEntity() =
+fun Task.toEntity(pendingSync: Boolean = false, isDeleted: Boolean = false) =
     TaskEntity(
         id = id,
         userId = userId,
@@ -11,7 +11,9 @@ fun Task.toEntity() =
         type = type.name,
         reminderTime = reminderTime,
         completed = completed,
-        createdAt = createdAt
+        createdAt = createdAt,
+        pendingSync = pendingSync,
+        isDeleted = isDeleted
     )
 
 fun TaskEntity.toTask() =

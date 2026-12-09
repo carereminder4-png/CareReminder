@@ -10,6 +10,7 @@ import com.carereminder.app.navigation.CareReminderNavGraph
 import com.carereminder.app.notifications.NotificationHelper
 import com.carereminder.app.tts.TtsManager
 import com.carereminder.app.ui.theme.CareReminderTheme
+import com.carereminder.app.util.SyncManager
 
 class MainActivity : ComponentActivity() {
 
@@ -38,6 +39,8 @@ class MainActivity : ComponentActivity() {
         RepositoryProvider.initialize(
             database.taskDao()
         )
+
+        SyncManager.initialize(this)
 
         setContent {
             CareReminderTheme {
