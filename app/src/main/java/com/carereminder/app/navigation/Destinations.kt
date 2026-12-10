@@ -15,3 +15,6 @@ object HomeRoute
 data class AddTaskRoute(
     val taskId: String? = null
 )
+
+@Serializable
+object SettingsRoute

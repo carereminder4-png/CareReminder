@@ -10,6 +10,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun HomeScreen(
     onAddTaskClick: () -> Unit,
     onEditTask: (String) -> Unit,
+    onSettingsClick: () -> Unit,
     viewModel: HomeViewModel = viewModel()
 ) {
 
@@ -24,6 +25,7 @@ fun HomeScreen(
         onAddTaskClick = onAddTaskClick,
         onToggleComplete = viewModel::toggleTaskCompletion,
         onEditTask = onEditTask,
-        onSpeakTask = viewModel::speakTask
+        onSpeakTask = viewModel::speakTask,
+        onSettingsClick = onSettingsClick
     )
 }

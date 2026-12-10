@@ -8,8 +8,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,16 +28,45 @@ import com.carereminder.app.domain.model.Task
 import com.carereminder.app.domain.model.TaskType
 import com.carereminder.app.ui.theme.CareReminderTheme
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeContent(
     state: HomeUiState,
     onAddTaskClick: () -> Unit,
     onToggleComplete: (Task) -> Unit,
     onEditTask: (String) -> Unit,
-    onSpeakTask: (Task) -> Unit
+    onSpeakTask: (Task) -> Unit,
+    onSettingsClick: () -> Unit
 ) {
     Scaffold(
+
+        topBar = {
+
+            CenterAlignedTopAppBar(
+
+                title = {
+                    Text(
+                        text = "CareReminder"
+                    )
+                },
+
+                actions = {
+
+                    IconButton(
+                        onClick = onSettingsClick
+                    ) {
+
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Settings"
+                        )
+                    }
+                }
+            )
+        },
+
         floatingActionButton = {
+
             FloatingActionButton(
                 onClick = onAddTaskClick
             ) {
@@ -70,41 +105,65 @@ fun HomeContent(
                 calendar.set(java.util.Calendar.HOUR_OF_DAY, 23)
                 calendar.set(java.util.Calendar.MINUTE, 59)
                 calendar.set(java.util.Calendar.SECOND, 59)
+
                 val endOfToday = calendar.timeInMillis
 
-                val completedTasks = state.tasks.filter { it.completed }
-                val activeTasks = state.tasks.filter { !it.completed }
-                val todayTasks = activeTasks.filter { it.reminderTime <= endOfToday || it.reminderTime == 0L }
-                val upcomingTasks = activeTasks.filter { it.reminderTime > endOfToday && it.reminderTime != 0L }
+                val completedTasks =
+                    state.tasks.filter { it.completed }
+
+                val activeTasks =
+                    state.tasks.filter { !it.completed }
+
+                val todayTasks =
+                    activeTasks.filter {
+                        it.reminderTime <= endOfToday ||
+                                it.reminderTime == 0L
+                    }
+
+                val upcomingTasks =
+                    activeTasks.filter {
+                        it.reminderTime > endOfToday &&
+                                it.reminderTime != 0L
+                    }
 
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
                         .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement =
+                        Arrangement.spacedBy(12.dp)
                 ) {
 
                     if (todayTasks.isNotEmpty()) {
+
                         item {
+
                             Text(
                                 text = "Today's Tasks",
-                                style = MaterialTheme.typography.headlineSmall
+                                style =
+                                    MaterialTheme.typography.headlineSmall
                             )
+
                             Text(
-                                text = "${activeTasks.size} Active Tasks"
+                                text =
+                                    "${activeTasks.size} Active Tasks"
                             )
                         }
 
                         items(todayTasks) { task ->
+
                             TaskCard(
                                 task = task,
+
                                 onToggleComplete = {
                                     onToggleComplete(task)
                                 },
+
                                 onEditClick = {
                                     onEditTask(task.id)
                                 },
+
                                 onSpeakClick = {
                                     onSpeakTask(task)
                                 }
@@ -113,23 +172,34 @@ fun HomeContent(
                     }
 
                     if (upcomingTasks.isNotEmpty()) {
+
                         item {
-                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Spacer(
+                                modifier =
+                                    Modifier.height(16.dp)
+                            )
+
                             Text(
                                 text = "Upcoming Reminders",
-                                style = MaterialTheme.typography.headlineSmall
+                                style =
+                                    MaterialTheme.typography.headlineSmall
                             )
                         }
 
                         items(upcomingTasks) { task ->
+
                             TaskCard(
                                 task = task,
+
                                 onToggleComplete = {
                                     onToggleComplete(task)
                                 },
+
                                 onEditClick = {
                                     onEditTask(task.id)
                                 },
+
                                 onSpeakClick = {
                                     onSpeakTask(task)
                                 }
@@ -138,26 +208,39 @@ fun HomeContent(
                     }
 
                     if (completedTasks.isNotEmpty()) {
+
                         item {
-                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Spacer(
+                                modifier =
+                                    Modifier.height(16.dp)
+                            )
+
                             Text(
                                 text = "Completed Tasks",
-                                style = MaterialTheme.typography.headlineSmall
+                                style =
+                                    MaterialTheme.typography.headlineSmall
                             )
+
                             Text(
-                                text = "${completedTasks.size} Completed Tasks"
+                                text =
+                                    "${completedTasks.size} Completed Tasks"
                             )
                         }
 
                         items(completedTasks) { task ->
+
                             TaskCard(
                                 task = task,
+
                                 onToggleComplete = {
                                     onToggleComplete(task)
                                 },
+
                                 onEditClick = {
                                     onEditTask(task.id)
                                 },
+
                                 onSpeakClick = {
                                     onSpeakTask(task)
                                 }
@@ -199,7 +282,8 @@ fun HomePreviewLight() {
             onAddTaskClick = {},
             onToggleComplete = {},
             onEditTask = {},
-            onSpeakTask = {}
+            onSpeakTask = {},
+            onSettingsClick = {}
         )
     }
 }
@@ -233,7 +317,8 @@ fun HomePreviewDark() {
             onAddTaskClick = {},
             onToggleComplete = {},
             onEditTask = {},
-            onSpeakTask = {}
+            onSpeakTask = {},
+            onSettingsClick = {}
         )
     }
 }
@@ -251,7 +336,8 @@ fun HomeLoadingPreview() {
             onAddTaskClick = {},
             onToggleComplete = {},
             onEditTask = {},
-            onSpeakTask = {}
+            onSpeakTask = {},
+            onSettingsClick = {}
         )
     }
 }

@@ -70,14 +70,22 @@ fun CareReminderNavGraph() {
         composable<HomeRoute> {
 
             HomeScreen(
+
                 onAddTaskClick = {
                     navController.navigate(
                         AddTaskRoute()
                     )
                 },
+
                 onEditTask = { taskId ->
                     navController.navigate(
                         AddTaskRoute(taskId)
+                    )
+                },
+
+                onSettingsClick = {
+                    navController.navigate(
+                        SettingsRoute
                     )
                 }
             )
