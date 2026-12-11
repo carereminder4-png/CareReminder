@@ -9,6 +9,7 @@ import androidx.navigation.toRoute
 import com.carereminder.app.presentation.addtask.AddTaskScreen
 import com.carereminder.app.presentation.auth.AuthScreen
 import com.carereminder.app.presentation.home.HomeScreen
+import com.carereminder.app.presentation.settings.SettingsScreen
 import com.carereminder.app.presentation.splash.SplashScreen
 import com.carereminder.app.presentation.splash.SplashViewModel
 
@@ -102,6 +103,24 @@ fun CareReminderNavGraph() {
                 },
                 onTaskDeleted = {
                     navController.popBackStack()
+                }
+            )
+        }
+
+        composable<SettingsRoute> {
+
+            SettingsScreen(
+
+                onLogoutSuccess = {
+
+                    navController.navigate(
+                        AuthRoute
+                    ) {
+
+                        popUpTo<HomeRoute> {
+                            inclusive = true
+                        }
+                    }
                 }
             )
         }

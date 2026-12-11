@@ -14,7 +14,7 @@ object SyncManager {
 
     fun initialize(context: Context) {
         val observer = NetworkConnectivityObserver(context)
-        
+
         coroutineScope.launch {
             observer.observe()
                 .distinctUntilChanged()

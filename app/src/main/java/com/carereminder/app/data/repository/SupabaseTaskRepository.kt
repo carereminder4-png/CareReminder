@@ -91,7 +91,7 @@ class SupabaseTaskRepository(
         launch {
             fetchRealtime(userId)
         }
-        
+
         taskDao.observeTasks().collect { entities ->
             val tasks = entities.map { it.toTask() }.filter { it.userId == userId }
             send(tasks)
@@ -164,5 +164,10 @@ class SupabaseTaskRepository(
             } catch (e: Exception) {
             }
         }
+    }
+
+    override suspend fun clearCache() {
+
+        taskDao.clearTasks()
     }
 }

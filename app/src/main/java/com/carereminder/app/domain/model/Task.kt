@@ -1,5 +1,7 @@
 package com.carereminder.app.domain.model
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.util.UUID
@@ -14,11 +16,15 @@ data class Task(
 
     val title: String = "",
 
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault
     val type: TaskType = TaskType.OTHER,
 
     @SerialName("reminder_time")
     val reminderTime: Long = 0L,
 
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault
     val completed: Boolean = false,
 
     @SerialName("created_at")
