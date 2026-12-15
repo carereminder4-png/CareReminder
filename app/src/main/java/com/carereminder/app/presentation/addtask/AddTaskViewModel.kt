@@ -6,6 +6,7 @@ import com.carereminder.app.data.remote.BackendService
 import com.carereminder.app.di.RepositoryProvider
 import com.carereminder.app.domain.model.Task
 import com.carereminder.app.domain.model.TaskType
+import com.carereminder.app.notifications.ReminderScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,32 +62,42 @@ class AddTaskViewModel : ViewModel() {
 
     fun saveTask(
         taskId: String?,
+        context: android.content.Context,
         onSaved: () -> Unit
     ) {
 
         viewModelScope.launch {
 
-            if (taskId == null) {
-
-                repository.addTask(
-                    Task(
-                        userId = BackendService.currentUserId() ?: "",
-                        title = uiState.value.title,
-                        type = uiState.value.taskType,
-                        reminderTime = uiState.value.reminderTime
-                    )
+            val taskToSave = if (taskId == null) {
+                Task(
+                    userId = BackendService.currentUserId() ?: "",
+                    title = uiState.value.title,
+                    type = uiState.value.taskType,
+                    reminderTime = uiState.value.reminderTime
                 )
-
             } else {
+                Task(
+                    id = taskId,
+                    userId = BackendService.currentUserId() ?: "",
+                    title = uiState.value.title,
+                    type = uiState.value.taskType,
+                    reminderTime = uiState.value.reminderTime
+                )
+            }
 
-                repository.updateTask(
-                    Task(
-                        id = taskId,
-                        userId = BackendService.currentUserId() ?: "",
-                        title = uiState.value.title,
-                        type = uiState.value.taskType,
-                        reminderTime = uiState.value.reminderTime
-                    )
+            if (taskId == null) {
+                repository.addTask(taskToSave)
+            } else {
+                repository.updateTask(taskToSave)
+            }
+
+            if (taskToSave.reminderTime > System.currentTimeMillis()) {
+
+                ReminderScheduler.scheduleReminder(
+                    context = context,
+                    taskId = taskToSave.id,
+                    title = taskToSave.title,
+                    triggerTime = taskToSave.reminderTime
                 )
             }
 
@@ -96,6 +107,7 @@ class AddTaskViewModel : ViewModel() {
 
     fun deleteTask(
         taskId: String?,
+        context: android.content.Context,
         onDeleted: () -> Unit
     ) {
 
@@ -104,6 +116,7 @@ class AddTaskViewModel : ViewModel() {
         viewModelScope.launch {
 
             repository.deleteTask(id)
+            ReminderScheduler.cancelReminder(context, id)
 
             onDeleted()
         }

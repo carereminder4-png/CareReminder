@@ -70,4 +70,5 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.datastore.preferences)
+    implementation(libs.androidx.work.runtime.ktx)
 }

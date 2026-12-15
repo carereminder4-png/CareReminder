@@ -4,6 +4,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
@@ -14,6 +15,7 @@ fun AddTaskScreen(
 ) {
 
     val viewModel: AddTaskViewModel = viewModel()
+    val context = LocalContext.current
 
     LaunchedEffect(taskId) {
         viewModel.loadTask(taskId)
@@ -30,12 +32,14 @@ fun AddTaskScreen(
         onSave = {
             viewModel.saveTask(
                 taskId = taskId,
+                context = context,
                 onSaved = onTaskSaved
             )
         },
         onDelete = {
             viewModel.deleteTask(
                 taskId = taskId,
+                context = context,
                 onDeleted = onTaskDeleted
             )
         }

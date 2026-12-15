@@ -9,6 +9,7 @@ import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -91,8 +92,10 @@ class SupabaseTaskRepository(
         launch {
             fetchRealtime(userId)
         }
-
-        taskDao.observeTasks().collect { entities ->
+        
+        taskDao.observeTasks()
+            .distinctUntilChanged()
+            .collect { entities ->
             val tasks = entities.map { it.toTask() }.filter { it.userId == userId }
             send(tasks)
         }
@@ -120,11 +123,8 @@ class SupabaseTaskRepository(
 
                 val serverTasksEntities = tasks.map { it.toEntity(pendingSync = false, isDeleted = false) }
 
-                taskDao.clearTasks()
-
-                taskDao.insertTasks(pendingTasks)
-                taskDao.insertTasks(deletedTasks)
-                taskDao.insertTasks(serverTasksEntities.filter { it.id !in pendingIds && it.id !in deletedIds })
+                val tasksToInsert = serverTasksEntities.filter { it.id !in pendingIds && it.id !in deletedIds }
+                taskDao.replaceServerTasks(pendingTasks, deletedTasks, tasksToInsert)
 
             } catch (e: Exception) {
             }

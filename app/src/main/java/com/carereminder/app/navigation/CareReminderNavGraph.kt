@@ -107,6 +107,21 @@ fun CareReminderNavGraph() {
             )
         }
 
+        composable<AddTaskRoute> { backStackEntry ->
+
+            val route = backStackEntry.toRoute<AddTaskRoute>()
+
+            AddTaskScreen(
+                taskId = route.taskId,
+                onTaskSaved = {
+                    navController.popBackStack()
+                },
+                onTaskDeleted = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
         composable<SettingsRoute> {
 
             SettingsScreen(

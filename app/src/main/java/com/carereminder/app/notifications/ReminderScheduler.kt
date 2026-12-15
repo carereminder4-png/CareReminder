@@ -1,9 +1,11 @@
 package com.carereminder.app.notifications
 
-import android.app.AlarmManager
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
+import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 
 object ReminderScheduler {
 
@@ -13,33 +15,28 @@ object ReminderScheduler {
         title: String,
         triggerTime: Long
     ) {
+        val delayMillis = triggerTime - System.currentTimeMillis()
+        if (delayMillis <= 0) return
 
-        val intent = Intent(
-            context,
-            ReminderReceiver::class.java
-        ).apply {
+        val inputData = Data.Builder()
+            .putString(ReminderWorker.KEY_TITLE, title)
+            .putInt(ReminderWorker.KEY_NOTIFICATION_ID, taskId.hashCode())
+            .build()
 
-            putExtra("title", title)
-        }
+        val workRequest = OneTimeWorkRequestBuilder<ReminderWorker>()
+            .setInitialDelay(delayMillis, TimeUnit.MILLISECONDS)
+            .setInputData(inputData)
+            .addTag(taskId)
+            .build()
 
-        val pendingIntent =
-            PendingIntent.getBroadcast(
-                context,
-                taskId.hashCode(),
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or
-                        PendingIntent.FLAG_IMMUTABLE
-            )
-
-        val alarmManager =
-            context.getSystemService(
-                Context.ALARM_SERVICE
-            ) as AlarmManager
-
-        alarmManager.setExactAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            triggerTime,
-            pendingIntent
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            taskId,
+            ExistingWorkPolicy.REPLACE,
+            workRequest
         )
+    }
+
+    fun cancelReminder(context: Context, taskId: String) {
+        WorkManager.getInstance(context).cancelUniqueWork(taskId)
     }
 }

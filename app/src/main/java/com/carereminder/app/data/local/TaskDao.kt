@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -36,4 +37,16 @@ interface TaskDao {
 
     @Query("SELECT * FROM tasks WHERE id = :taskId LIMIT 1")
     suspend fun getTaskById(taskId: String): TaskEntity?
+
+    @Transaction
+    suspend fun replaceServerTasks(
+        pendingTasks: List<TaskEntity>,
+        deletedTasks: List<TaskEntity>,
+        serverTasks: List<TaskEntity>
+    ) {
+        clearTasks()
+        insertTasks(pendingTasks)
+        insertTasks(deletedTasks)
+        insertTasks(serverTasks)
+    }
 }

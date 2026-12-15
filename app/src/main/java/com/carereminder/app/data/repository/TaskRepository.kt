@@ -20,7 +20,7 @@ interface TaskRepository {
     ): Flow<List<Task>>
 
     suspend fun getCachedTasks(): List<Task>
-
+    
     suspend fun syncPendingChanges()
 
     suspend fun clearCache()
