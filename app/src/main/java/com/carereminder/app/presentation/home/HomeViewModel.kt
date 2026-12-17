@@ -2,6 +2,7 @@ package com.carereminder.app.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.carereminder.app.data.local.PreferenceManager
 import com.carereminder.app.data.remote.BackendService
 import com.carereminder.app.di.RepositoryProvider
 import com.carereminder.app.domain.model.Task
@@ -9,10 +10,13 @@ import com.carereminder.app.tts.TtsManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class HomeViewModel : ViewModel() {
+class HomeViewModel(
+    private val preferenceManager: PreferenceManager
+) : ViewModel() {
 
     private val repository = RepositoryProvider.taskRepository
 
@@ -77,8 +81,11 @@ class HomeViewModel : ViewModel() {
 
         if (task.completed) return
 
-        TtsManager.speak(
-            "Reminder. ${task.title}"
-        )
+        viewModelScope.launch {
+            val voiceEnabled = preferenceManager.voiceEnabled.first()
+            if (voiceEnabled) {
+                TtsManager.speak("Reminder. ${task.title}")
+            }
+        }
     }
 }

@@ -2,16 +2,22 @@ package com.carereminder.app.presentation.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -22,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carereminder.app.domain.model.Task
@@ -39,23 +46,16 @@ fun HomeContent(
     onSettingsClick: () -> Unit
 ) {
     Scaffold(
-
         topBar = {
-
             CenterAlignedTopAppBar(
-
                 title = {
                     Text(
-                        text = "CareReminder"
+                        text = "CareReminder",
+                        fontWeight = FontWeight.Bold
                     )
                 },
-
                 actions = {
-
-                    IconButton(
-                        onClick = onSettingsClick
-                    ) {
-
+                    IconButton(onClick = onSettingsClick) {
                         Icon(
                             imageVector = Icons.Default.Settings,
                             contentDescription = "Settings"
@@ -64,19 +64,21 @@ fun HomeContent(
                 }
             )
         },
-
         floatingActionButton = {
-
             FloatingActionButton(
-                onClick = onAddTaskClick
+                onClick = onAddTaskClick,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                shape = RoundedCornerShape(16.dp)
             ) {
-                Text("+")
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Add Reminder"
+                )
             }
         }
     ) { padding ->
-
         when {
-
             state.isLoading -> {
                 Box(
                     modifier = Modifier
@@ -95,155 +97,126 @@ fun HomeContent(
                         .padding(padding),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("No reminders added yet")
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.NotificationsNone,
+                            contentDescription = null,
+                            modifier = Modifier.size(64.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "No reminders yet",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "Tap + to add your first reminder",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        )
+                    }
                 }
             }
 
             else -> {
-
                 val calendar = java.util.Calendar.getInstance()
                 calendar.set(java.util.Calendar.HOUR_OF_DAY, 23)
                 calendar.set(java.util.Calendar.MINUTE, 59)
                 calendar.set(java.util.Calendar.SECOND, 59)
-
                 val endOfToday = calendar.timeInMillis
 
-                val completedTasks =
-                    state.tasks.filter { it.completed }
-
-                val activeTasks =
-                    state.tasks.filter { !it.completed }
-
-                val todayTasks =
-                    activeTasks.filter {
-                        it.reminderTime <= endOfToday ||
-                                it.reminderTime == 0L
-                    }
-
-                val upcomingTasks =
-                    activeTasks.filter {
-                        it.reminderTime > endOfToday &&
-                                it.reminderTime != 0L
-                    }
+                val completedTasks = state.tasks.filter { it.completed }
+                val activeTasks = state.tasks.filter { !it.completed }
+                val todayTasks = activeTasks.filter { it.reminderTime <= endOfToday || it.reminderTime == 0L }
+                val upcomingTasks = activeTasks.filter { it.reminderTime > endOfToday && it.reminderTime != 0L }
 
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
                         .padding(16.dp),
-                    verticalArrangement =
-                        Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-
                     if (todayTasks.isNotEmpty()) {
-
                         item {
-
                             Text(
                                 text = "Today's Tasks",
-                                style =
-                                    MaterialTheme.typography.headlineSmall
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
                             )
-
                             Text(
-                                text =
-                                    "${activeTasks.size} Active Tasks"
+                                text = "${todayTasks.size} active",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Spacer(modifier = Modifier.height(4.dp))
                         }
 
                         items(todayTasks) { task ->
-
                             TaskCard(
                                 task = task,
-
-                                onToggleComplete = {
-                                    onToggleComplete(task)
-                                },
-
-                                onEditClick = {
-                                    onEditTask(task.id)
-                                },
-
-                                onSpeakClick = {
-                                    onSpeakTask(task)
-                                }
+                                onToggleComplete = { onToggleComplete(task) },
+                                onEditClick = { onEditTask(task.id) },
+                                onSpeakClick = { onSpeakTask(task) }
                             )
                         }
                     }
 
                     if (upcomingTasks.isNotEmpty()) {
-
                         item {
-
-                            Spacer(
-                                modifier =
-                                    Modifier.height(16.dp)
+                            Divider(
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant
                             )
-
                             Text(
                                 text = "Upcoming Reminders",
-                                style =
-                                    MaterialTheme.typography.headlineSmall
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
                             )
+                            Text(
+                                text = "${upcomingTasks.size} upcoming",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
                         }
 
                         items(upcomingTasks) { task ->
-
                             TaskCard(
                                 task = task,
-
-                                onToggleComplete = {
-                                    onToggleComplete(task)
-                                },
-
-                                onEditClick = {
-                                    onEditTask(task.id)
-                                },
-
-                                onSpeakClick = {
-                                    onSpeakTask(task)
-                                }
+                                onToggleComplete = { onToggleComplete(task) },
+                                onEditClick = { onEditTask(task.id) },
+                                onSpeakClick = { onSpeakTask(task) }
                             )
                         }
                     }
 
                     if (completedTasks.isNotEmpty()) {
-
                         item {
-
-                            Spacer(
-                                modifier =
-                                    Modifier.height(16.dp)
+                            Divider(
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant
                             )
-
                             Text(
                                 text = "Completed Tasks",
-                                style =
-                                    MaterialTheme.typography.headlineSmall
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-
-                            Text(
-                                text =
-                                    "${completedTasks.size} Completed Tasks"
-                            )
+                            Spacer(modifier = Modifier.height(4.dp))
                         }
 
                         items(completedTasks) { task ->
-
                             TaskCard(
                                 task = task,
-
-                                onToggleComplete = {
-                                    onToggleComplete(task)
-                                },
-
-                                onEditClick = {
-                                    onEditTask(task.id)
-                                },
-
-                                onSpeakClick = {
-                                    onSpeakTask(task)
-                                }
+                                onToggleComplete = { onToggleComplete(task) },
+                                onEditClick = { onEditTask(task.id) },
+                                onSpeakClick = { onSpeakTask(task) }
                             )
                         }
                     }
@@ -253,14 +226,10 @@ fun HomeContent(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light Mode", showBackground = true)
 @Composable
 fun HomePreviewLight() {
-
-    CareReminderTheme(
-        darkTheme = false
-    ) {
-
+    CareReminderTheme(darkTheme = false) {
         HomeContent(
             state = HomeUiState(
                 isLoading = false,
@@ -288,14 +257,10 @@ fun HomePreviewLight() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Dark Mode", showBackground = true)
 @Composable
 fun HomePreviewDark() {
-
-    CareReminderTheme(
-        darkTheme = true
-    ) {
-
+    CareReminderTheme(darkTheme = true) {
         HomeContent(
             state = HomeUiState(
                 isLoading = false,
@@ -323,16 +288,27 @@ fun HomePreviewDark() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Empty State", showBackground = true)
+@Composable
+fun HomeEmptyPreview() {
+    CareReminderTheme(darkTheme = false) {
+        HomeContent(
+            state = HomeUiState(isLoading = false),
+            onAddTaskClick = {},
+            onToggleComplete = {},
+            onEditTask = {},
+            onSpeakTask = {},
+            onSettingsClick = {}
+        )
+    }
+}
+
+@Preview(name = "Loading", showBackground = true)
 @Composable
 fun HomeLoadingPreview() {
-
     CareReminderTheme {
-
         HomeContent(
-            state = HomeUiState(
-                isLoading = true
-            ),
+            state = HomeUiState(isLoading = true),
             onAddTaskClick = {},
             onToggleComplete = {},
             onEditTask = {},

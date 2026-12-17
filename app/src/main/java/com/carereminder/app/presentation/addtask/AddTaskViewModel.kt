@@ -6,13 +6,17 @@ import com.carereminder.app.data.remote.BackendService
 import com.carereminder.app.di.RepositoryProvider
 import com.carereminder.app.domain.model.Task
 import com.carereminder.app.domain.model.TaskType
+import com.carereminder.app.data.local.PreferenceManager
 import com.carereminder.app.notifications.ReminderScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-class AddTaskViewModel : ViewModel() {
+class AddTaskViewModel(
+    private val preferenceManager: PreferenceManager
+) : ViewModel() {
 
     private val repository = RepositoryProvider.taskRepository
 
@@ -92,13 +96,15 @@ class AddTaskViewModel : ViewModel() {
             }
 
             if (taskToSave.reminderTime > System.currentTimeMillis()) {
-
-                ReminderScheduler.scheduleReminder(
-                    context = context,
-                    taskId = taskToSave.id,
-                    title = taskToSave.title,
-                    triggerTime = taskToSave.reminderTime
-                )
+                val notificationsEnabled = preferenceManager.notificationsEnabled.first()
+                if (notificationsEnabled) {
+                    ReminderScheduler.scheduleReminder(
+                        context = context,
+                        taskId = taskToSave.id,
+                        title = taskToSave.title,
+                        triggerTime = taskToSave.reminderTime
+                    )
+                }
             }
 
             onSaved()

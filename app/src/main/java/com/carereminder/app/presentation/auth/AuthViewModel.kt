@@ -79,7 +79,7 @@ class AuthViewModel : ViewModel() {
             } catch (e: Exception) {
 
                 displayError(
-                    e.message ?: FALLBACK_ERROR_MESSAGE
+                    mapErrorMessage(e)
                 )
 
             } finally {
@@ -145,6 +145,29 @@ class AuthViewModel : ViewModel() {
 
         _uiState.update {
             it.copy(errorMessage = message)
+        }
+    }
+
+    private fun mapErrorMessage(e: Exception): String {
+        val msg = e.message ?: ""
+        return when {
+            msg.contains("526") || msg.contains("SSL", ignoreCase = true) || msg.contains("Certificate", ignoreCase = true) || e is javax.net.ssl.SSLException -> {
+                "Registration failed (Error 526: Invalid SSL Certificate). Please check your device date/time, disable VPN/Proxy, or verify network connection."
+            }
+            msg.contains("User already registered", ignoreCase = true) || msg.contains("already exists", ignoreCase = true) -> {
+                "An account with this email already exists. Please login instead."
+            }
+            msg.contains("Invalid email", ignoreCase = true) -> {
+                "Please enter a valid email address."
+            }
+            msg.contains("Password should be at least", ignoreCase = true) -> {
+                "Password must be at least 6 characters long."
+            }
+            msg.contains("Unable to resolve host", ignoreCase = true) || e is java.net.UnknownHostException -> {
+                "Network unavailable. Please check your internet connection."
+            }
+            msg.isNotBlank() -> msg
+            else -> FALLBACK_ERROR_MESSAGE
         }
     }
 

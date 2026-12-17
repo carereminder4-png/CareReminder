@@ -22,21 +22,11 @@ fun AuthScreen(
         onPasswordChange = viewModel::onPasswordChanged,
 
         onSubmit = {
-            performAuthentication(
-                viewModel = viewModel,
-                onAuthSuccess = onAuthSuccess
-            )
+            viewModel.submitAuth(onAuthSuccess)
         },
 
         onToggleMode = viewModel::toggleAuthMode,
 
         onErrorShown = viewModel::clearErrorMessage
     )
-}
-
-private fun performAuthentication(
-    viewModel: AuthViewModel,
-    onAuthSuccess: () -> Unit
-) {
-    viewModel.submitAuth(onAuthSuccess)
 }
